@@ -1,0 +1,48 @@
+name: Build Cascade for Windows 10
+
+on:
+  workflow_dispatch:
+  push:
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up MSYS2 with MinGW & Qt5
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          update: true
+          install: >-
+            mingw-w64-x86_64-gcc
+            mingw-w64-x86_64-make
+            mingw-w64-x86_64-qt5-base
+            mingw-w64-x86_64-SDL
+            mingw-w64-x86_64-SDL_ttf
+
+      - name: Compile with qmake
+        run: |
+          qmake hiscanemu.pro
+          mingw32-make
+
+      - name: Package Windows release
+        run: |
+          mkdir -p dist
+          cp release/*.exe dist/ || cp *.exe dist/
+          cp -r roms dist/ 2>/dev/null || true
+          cp vga.ttf dist/ 2>/dev/null || true
+          cp ftd2xx_win32/*.dll dist/ 2>/dev/null || true
+          windeployqt dist/*.exe
+
+      - name: Upload Windows executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: cascade-win10-x64
+          path: dist/
