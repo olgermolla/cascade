@@ -24,16 +24,19 @@ jobs:
             mingw-w64-ucrt-x86_64-gcc
             mingw-w64-ucrt-x86_64-make
             mingw-w64-ucrt-x86_64-qt5-base
+            mingw-w64-ucrt-x86_64-qt5-tools
 
       - name: Compile with qmake
         run: |
+          export PATH="/ucrt64/bin:$PATH"
           qmake hiscanemu.pro
           mingw32-make
 
       - name: Package Windows release
         run: |
+          export PATH="/ucrt64/bin:$PATH"
           mkdir -p dist
-          cp release/*.exe dist/ || cp *.exe dist/
+          cp release/*.exe dist/ 2>/dev/null || cp *.exe dist/
           cp -r roms dist/ 2>/dev/null || true
           cp vga.ttf dist/ 2>/dev/null || true
           cp ftd2xx_win32/*.dll dist/ 2>/dev/null || true
